@@ -8,6 +8,5 @@ export interface Movimiento {
     cantidad: number;
     deposito: Deposito;
     repuesto: Repuesto;
-    externo_id?: number;
     documento?: string;
 }

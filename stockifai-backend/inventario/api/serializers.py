@@ -73,7 +73,7 @@ class MovimientosSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Movimiento
-        fields = ["id", "fecha", "tipo", "cantidad", "externo_id", "documento", "deposito", "repuesto"]
+        fields = ["id", "fecha", "tipo", "cantidad", "documento", "deposito", "repuesto"]
 
 class TallerSerializer(serializers.ModelSerializer):
     class Meta:

@@ -19,7 +19,6 @@ _SYNS = {
     'tipo': {'tipo','mov','movimiento','oper','operacion','io','ingresoegreso','entradaegreso'},
     'cantidad': {'cantidad','cant','qty','unidades','q'},
     'numero_pieza': {'repuesto','pn','sku','codigo','codigopieza','partnumber','numeropieza','nropieza','pieza'},
-    'externo_id': {'kardexid','id','idexterno','referencia','nro','numero','comprobante'},
     'deposito': {'deposito','depositos','depositoalmacen','almacen','bodega','deposito1','depósito'},
     'documento': {'documento','doc','remito','factura','comprobante','nrocomprobante'},
 }

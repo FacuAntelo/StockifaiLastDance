@@ -117,10 +117,6 @@ def _preprocess_data(df, deposito_default):
             tipo = norm_tipo(row['tipo'])
             cantidad = int(row['cantidad'])
 
-            externo_id = None
-            if 'externo_id' in row and row['externo_id'] not in (None, ''):
-                externo_id = str(row['externo_id']).strip()
-
             # Determinar depósito
             dep_name = None
             if 'deposito' in row and row['deposito'] not in (None, ''):
@@ -140,7 +136,6 @@ def _preprocess_data(df, deposito_default):
                 'fecha': fecha,
                 'tipo': tipo,
                 'cantidad': cantidad,
-                'externo_id': externo_id,
                 'deposito': dep_name,
                 'documento': documento
             })
@@ -161,8 +156,6 @@ def _prefetch_entities_simple(processed_data, taller):
     # Extraer únicos
     numeros_pieza = list(set(row['numero_pieza'] for row in rows))
     depositos_nombres = list(set(row['deposito'] for row in rows))
-    externos_ids = [row['externo_id'] for row in rows if row['externo_id']]
-
     # QUERY 1: Repuestos (deben existir)
     repuestos_list = repuesto_repo.list_by_numeros(numeros_pieza)
     repuestos_exist = {r.numero_pieza: r for r in repuestos_list}
@@ -194,19 +187,11 @@ def _prefetch_entities_simple(processed_data, taller):
         )
         spd_exist = {(s.repuesto_taller_id, s.deposito_id): s for s in spd_list}
 
-    # QUERY 5: Movimientos existentes (para duplicados)
-    movimientos_existentes = set()
-    if externos_ids:
-        from ..models import Movimiento
-        existing_movs = Movimiento.objects.filter(externo_id__in=externos_ids).values_list('externo_id', flat=True)
-        movimientos_existentes = set(existing_movs)
-
     return {
         'repuestos': repuestos_exist,
         'depositos': depositos_exist,
         'repuesto_taller': rt_exist,
         'stock': spd_exist,
-        'movimientos_existentes': movimientos_existentes
     }
 
 
@@ -283,11 +268,6 @@ def _process_bulk_movimientos(processed_data, entities, permitir_stock_negativo)
     # Procesar cada fila
     for row in rows:
         try:
-            # Verificar duplicado por externo_id
-            if row['externo_id'] and row['externo_id'] in entities['movimientos_existentes']:
-                ignorados += 1
-                continue
-
             # Resolver entidades (deben existir)
             rep = entities['repuestos'][row['numero_pieza']]
             dep = entities['depositos'][row['deposito']]
@@ -320,7 +300,6 @@ def _process_bulk_movimientos(processed_data, entities, permitir_stock_negativo)
                 tipo=row['tipo'],
                 cantidad=row['cantidad'],
                 fecha=row['fecha'],
-                externo_id=row['externo_id'],
                 documento=row['documento']
             ))
 
